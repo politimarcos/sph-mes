@@ -50,9 +50,10 @@ export default function PanelCalidad() {
           detalle={`Al momento ${revisados} de ${filas.length} lotes por revisar.`}
           icono={faPercent}
           tono="teal"
+          
         />
       </GrillaKpi>
-      
+
 
       {ingresos.length > 0 && (
         <Tooltip texto="Ir a Ingresos de MP para inspeccionar las recepciones pendientes" as="div" className="flex flex-col"><Link
