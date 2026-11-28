@@ -1,4 +1,5 @@
-// Semáforo de Cuarentena: cuánto hace que la tolva terminó de elaborarse y espera a Calidad.
+// Semáforo de Cuarentena: cuánto hace que la tolva terminó de elaborarse y espera a Calidad
+// o, si ya fue revisada, cuánto tardó en decidirse.
 //
 // Según el relevamiento: Calidad necesita ver qué tolvas están preparadas, con un temporizador
 // del tiempo que pasa y colores tipo semáforo según la demora. "Si es la primera de la OT,
@@ -28,16 +29,24 @@ export const NIVELES = {
   },
 };
 
-// '2026-11-06 14:02:11' (hora local de la planta) -> ms
+// '2026-11-06 14:02:11' (hora de Argentina) -> ms. Si viene con zona ('Z' o '-03:00'), se respeta.
 const aMs = (ts) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(ts || '');
-  return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)).getTime() : null;
+  const iso = String(ts || '').trim().replace(' ', 'T');
+  const ms = Date.parse(/(Z|[+-]\d{2}:?\d{2})$/.test(iso) ? iso : `${iso}-03:00`);
+  return Number.isNaN(ms) ? null : ms;
 };
 
-/** Segundos que lleva en cuarentena (desde el fin de la elaboración), o null si no terminó. */
+/** true si Calidad ya aprobó o rechazó el lote (el tiempo en cuarentena quedó cerrado). */
+export const estaRevisado = (lote) => lote.estado === 'aprobado' || lote.estado === 'rechazado';
+
+/**
+ * Segundos en cuarentena desde el fin de la elaboración: hasta la decisión de Calidad si ya
+ * fue revisado, o hasta ahora si sigue pendiente. null si no terminó (o falta la fecha de revisión).
+ */
 export const esperaSeg = (lote, ahora = Date.now()) => {
   const fin = aMs(lote.fin);
-  return fin === null ? null : Math.max(0, Math.floor((ahora - fin) / 1000));
+  const hasta = estaRevisado(lote) ? aMs(lote.calidad?.fecha) : ahora;
+  return fin === null || hasta === null ? null : Math.max(0, Math.floor((hasta - fin) / 1000));
 };
 
 export const nivel = (seg) => {

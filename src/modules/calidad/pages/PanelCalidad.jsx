@@ -14,11 +14,14 @@ import { getRecepciones } from '@/modules/compras/lib/api';
 import { mostrarInfoLote } from '../lib/alertasCalidad';
 import { useAprobacionCalidad } from '../lib/useAprobacionCalidad';
 import { SIN_REVISAR, useLotesCalidad } from '../lib/useLotesCalidad';
+import { useAhora } from '../lib/useAhora';
+import { columnaCuarentena } from '../components/columnaCuarentena';
 import Tooltip from '@/shared/components/Tooltip';
 
 export default function PanelCalidad() {
   const { filas, setFilas, cargando, error } = useLotesCalidad(6);
   const { puedeAprobar, onAprobar } = useAprobacionCalidad(setFilas);
+  const ahora = useAhora();
   const { datos: ingresos } = useConsulta(() => getRecepciones((r) => r.estado === 'pendiente'), [], { inicial: [] });
 
   const pendientes = filas.filter((l) => SIN_REVISAR.includes(l.estado));
@@ -78,8 +81,9 @@ export default function PanelCalidad() {
           <LotesTable
             filas={masAntiguos}
             conSala
-            minWidth={puedeAprobar ? 960 : 800}
+            minWidth={puedeAprobar ? 1080 : 920}
             columnasMedio={[columnaItem]}
+            columnasExtra={[columnaCuarentena(ahora)]}
             onAprobar={puedeAprobar ? onAprobar : undefined}
             onInfo={mostrarInfoLote}
             rutaLote={(id) => `/calidad/lotes/${id}`}

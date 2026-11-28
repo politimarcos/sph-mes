@@ -66,7 +66,6 @@ export const MODULOS = [
       { to: '/calidad', label: 'Panel de calidad', sub: 'Indicadores', icono: faGaugeHigh, end: true },
       { to: '/calidad/ordenes', label: 'Órdenes a revisar', sub: 'Cantidades antes de elaborar', icono: faClipboardList },
       { to: '/calidad/pendientes', label: 'Lotes a liberar', sub: 'Producción sin revisar', icono: faListCheck },
-      { to: '/calidad/ingresos', label: 'Ingresos de MP', sub: 'Recepciones a inspeccionar', icono: faFlaskVial },
       { to: '/calidad/decisiones', label: 'Registro de decisiones', sub: 'Aprobados y rechazados', icono: faClockRotateLeft },
     ],
   },

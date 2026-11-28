@@ -6,6 +6,7 @@ import { faClock } from '@fortawesome/free-solid-svg-icons';
 import { CHIP_BASE, CHIP_ESTADO, CHIP_VARIANTS, estadoChip } from '@/shared/lib/estados';
 import { fechaCorta, mmss } from '@/shared/lib/format';
 import { CLASES, alerta, esc, toast } from '@/shared/lib/alertas';
+import { NIVELES, duracion, esperaSeg, estaRevisado, nivel } from './semaforo';
 
 export const toastCalidad = toast;
 
@@ -106,6 +107,15 @@ function fechaHoraHtml(texto) {
   };
 }
 
+// Tiempo en cuarentena con el color del semáforo
+function cuarentenaHtml(lote) {
+  const seg = esperaSeg(lote);
+  const n = nivel(seg);
+  if (!n) return estaRevisado(lote) || lote.fin ? '—' : 'Sin terminar';
+  const { chip, punto, texto } = NIVELES[n];
+  return `<span class="${CHIP_BASE} border-current font-bold tabular-nums ${chip}" title="${esc(texto)}"><span class="mr-2 inline-block h-2.5 w-2.5 rounded-full ${punto}" aria-hidden="true"></span>${esc(duracion(seg))}</span>`;
+}
+
 // Modal con los datos del lote y la decisión de Calidad
 export function mostrarInfoLote(fila) {
   const area = areaDe(fila.area);
@@ -139,6 +149,7 @@ export function mostrarInfoLote(fila) {
             html: `<span class="${CHIP_BASE} ${CHIP_VARIANTS.neutro} tabular-nums">${icon(faClock, { classes: ['mr-1.5'] }).html.join('')}${esc(mmss(fila.tiempo_total_s))}</span>`,
           },
     ],
+    ['En cuarentena', { html: `<span data-cuarentena>${cuarentenaHtml(fila)}</span>` }],
     ['Estado', { html: estadoHtml }],
   ];
   if (cal) {
@@ -163,7 +174,17 @@ export function mostrarInfoLote(fila) {
       </div>`
     : '';
 
+  // Mientras el lote siga pendiente, el temporizador avanza con la ventana abierta
+  let reloj;
   return alerta.fire({
+    didOpen: (ventana) => {
+      if (estaRevisado(fila)) return;
+      const celda = ventana.querySelector('[data-cuarentena]');
+      reloj = setInterval(() => {
+        celda.innerHTML = cuarentenaHtml(fila);
+      }, 1000);
+    },
+    willClose: () => clearInterval(reloj),
     title: 'Información del lote',
     html: `<table class="w-full text-[16px]"><tbody>${tabla}</tbody></table>${comentario}`,
     confirmButtonText: 'Cerrar',
