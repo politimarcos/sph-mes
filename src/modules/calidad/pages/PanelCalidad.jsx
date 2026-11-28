@@ -50,8 +50,7 @@ export default function PanelCalidad() {
           detalle={`Al momento ${revisados} de ${filas.length} lotes por revisar.`}
           icono={faPercent}
           tono="teal"
-          
-        />
+          />
       </GrillaKpi>
 
 
