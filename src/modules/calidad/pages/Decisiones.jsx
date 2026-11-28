@@ -11,6 +11,8 @@ import { aFecha, fechaCorta } from '@/shared/lib/format';
 import { areaDe } from '@/modules/monitoreo/config';
 import { REVISADOS, useLotesCalidad } from '../lib/useLotesCalidad';
 import FiltroPeriodo from '../components/FiltroPeriodo';
+import { columnaCuarentena } from '../components/columnaCuarentena';
+import { duracion, esperaSeg } from '../lib/semaforo';
 import Tooltip from '@/shared/components/Tooltip';
 
 const fechaHora = (ts) => (ts ? aFecha(ts).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
@@ -43,6 +45,7 @@ export default function Decisiones() {
       { titulo: 'Decisión', valor: (l) => l.estado },
       { titulo: 'Revisó', valor: (l) => l.calidad?.usuario },
       { titulo: 'Fecha revisión', valor: (l) => l.calidad?.fecha },
+      { titulo: 'En cuarentena', valor: (l) => duracion(esperaSeg(l)) },
       { titulo: 'Comentario', valor: (l) => l.calidad?.comentario },
     ]);
 
@@ -77,6 +80,7 @@ export default function Decisiones() {
         </>
       ),
     },
+    columnaCuarentena(),
     { id: 'comentario', titulo: 'Comentario', valor: (l) => l.calidad?.comentario, clase: 'max-w-[280px] text-[14px]' },
     {
       id: 'decision',
@@ -115,7 +119,7 @@ export default function Decisiones() {
       <Card className="flex flex-col gap-2.5">
         <EstadoConsulta cargando={cargando && !filas.length} error={error} vacio={!cargando && !revisados.length} textoVacio="No hay decisiones en el período." />
         {revisados.length > 0 && (
-          <DataTable titulo="Decisiones de calidad" columnas={columnas} filas={revisados} clave={(l) => l.id} minWidth={980} />
+          <DataTable titulo="Decisiones de calidad" columnas={columnas} filas={revisados} clave={(l) => l.id} minWidth={1100} />
         )}
       </Card>
     </div>

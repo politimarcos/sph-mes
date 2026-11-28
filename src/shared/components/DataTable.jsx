@@ -26,6 +26,7 @@
 //   span      (fila) => colSpan de la celda; 0 la omite
 //
 // Sin orden elegido se respeta el orden en que llegan las filas (ej.: la prioridad de una cola).
+// buscadorSiempre: muestra la barra de búsqueda aunque no haya filas.
 // compacta: solo orden por columna, para tablas cortas (sin buscador, paginado ni exportación).
 import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -117,6 +118,7 @@ export default function DataTable({
   minWidth = 600,
   claseFila,
   buscador = true,
+  buscadorSiempre = false,
   exportar,
   porPagina = 10,
   compacta = false,
@@ -157,7 +159,7 @@ export default function DataTable({
       columnas.filter((c) => c.valor).map((c) => ({ titulo: c.titulo, valor: c.valor })),
     );
 
-  const conBarra = !compacta && filas.length > 0 && (conBuscador || exportar);
+  const conBarra = !compacta && (buscadorSiempre || filas.length > 0) && (conBuscador || exportar);
   const conPie = !compacta && filas.length > 0;
   const hayPaginas = filtradas.length > TAMANOS[0] || filas.length > TAMANOS[0];
 

@@ -14,11 +14,14 @@ import { getRecepciones } from '@/modules/compras/lib/api';
 import { mostrarInfoLote } from '../lib/alertasCalidad';
 import { useAprobacionCalidad } from '../lib/useAprobacionCalidad';
 import { SIN_REVISAR, useLotesCalidad } from '../lib/useLotesCalidad';
+import { useAhora } from '../lib/useAhora';
+import { columnaCuarentena } from '../components/columnaCuarentena';
 import Tooltip from '@/shared/components/Tooltip';
 
 export default function PanelCalidad() {
   const { filas, setFilas, cargando, error } = useLotesCalidad(6);
   const { puedeAprobar, onAprobar } = useAprobacionCalidad(setFilas);
+  const ahora = useAhora();
   const { datos: ingresos } = useConsulta(() => getRecepciones((r) => r.estado === 'pendiente'), [], { inicial: [] });
 
   const pendientes = filas.filter((l) => SIN_REVISAR.includes(l.estado));
@@ -40,15 +43,16 @@ export default function PanelCalidad() {
         <Kpi titulo="Aprobados" valor={aprobados} icono={faCircleCheck} tono="cielo" to="/calidad/decisiones" ayuda="Ver el registro de decisiones (aprobados)" />
         <Kpi titulo="Rechazados" valor={rechazados} icono={faCircleXmark} tono="rojo" to="/calidad/decisiones" ayuda="Ver el registro de decisiones (rechazados)" />
         <Kpi
-          titulo="Tasa de aprobación"
+          titulo="Tasa de aprobación (APROBADOS/RECHAZADOS)"
           valor={revisados ? (aprobados / revisados) * 100 : 0}
           decimales={1}
           sufijo="%"
-          detalle={`${revisados} de ${filas.length} lotes revisados`}
+          detalle={`Al momento ${revisados} de ${filas.length} lotes por revisar.`}
           icono={faPercent}
           tono="teal"
-        />
+          />
       </GrillaKpi>
+
 
       {ingresos.length > 0 && (
         <Tooltip texto="Ir a Ingresos de MP para inspeccionar las recepciones pendientes" as="div" className="flex flex-col"><Link
@@ -78,8 +82,9 @@ export default function PanelCalidad() {
           <LotesTable
             filas={masAntiguos}
             conSala
-            minWidth={puedeAprobar ? 960 : 800}
+            minWidth={puedeAprobar ? 1080 : 920}
             columnasMedio={[columnaItem]}
+            columnasExtra={[columnaCuarentena(ahora)]}
             onAprobar={puedeAprobar ? onAprobar : undefined}
             onInfo={mostrarInfoLote}
             rutaLote={(id) => `/calidad/lotes/${id}`}

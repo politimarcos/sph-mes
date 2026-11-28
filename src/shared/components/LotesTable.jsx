@@ -18,7 +18,7 @@ const BadgeFecha = ({ ts, tipo }) =>
 // rutaLote: arma el link del Id (cada módulo puede abrir la etiqueta dentro de su propia sección).
 // columnasMedio (opcional): columnas de DataTable que van entre PLC y Código de barras (ej.: N° orden).
 // columnasExtra (opcional): columnas de DataTable que van antes de "Estado".
-// buscador, exportar, compacta: ver DataTable.
+// buscador, buscadorSiempre, exportar, compacta: ver DataTable.
 export default function LotesTable({
   filas,
   conSala = false,
@@ -30,6 +30,7 @@ export default function LotesTable({
   columnasMedio = [],
   columnasExtra = [],
   buscador = true,
+  buscadorSiempre,
   exportar,
   compacta = false,
 }) {
@@ -161,6 +162,7 @@ export default function LotesTable({
       clave={(r) => r.id}
       minWidth={minWidth}
       buscador={buscador}
+      buscadorSiempre={buscadorSiempre}
       exportar={exportar}
       compacta={compacta}
     />
