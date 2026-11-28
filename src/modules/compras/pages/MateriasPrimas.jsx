@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { faBoxesStacked, faFileCsv } from '@fortawesome/free-solid-svg-icons';
+import { faBoxesStacked, faFileExcel } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Card, Encabezado, EstadoConsulta, Nota } from '@/shared/components/base';
 import DataTable from '@/shared/components/DataTable';
 import { BOTON } from '@/shared/components/clases';
 import { Chip } from '@/shared/components/ui';
 import { useSesion } from '@/shared/lib/auth';
-import { descargarCSV } from '@/shared/lib/csv';
+import { descargarExcel } from '@/shared/lib/excel';
 import { bajoMinimo } from '../lib/api';
 import { cantidad, pesos } from '../lib/estados';
 import { useDatosCompras } from '../lib/useDatosCompras';
@@ -26,7 +26,7 @@ export default function MateriasPrimas() {
   const filas = soloCriticas ? materias.filter(bajoMinimo) : materias;
 
   const exportar = () =>
-    descargarCSV('materias-primas.csv', filas, [
+    descargarExcel('materias-primas.xlsx', filas, [
       { titulo: 'Código', valor: (m) => m.codigo },
       { titulo: 'Nombre', valor: (m) => m.nombre },
       { titulo: 'Unidad', valor: (m) => m.unidad },
@@ -106,7 +106,7 @@ export default function MateriasPrimas() {
         icono={faBoxesStacked}
         acciones={
           <button type="button" className={BOTON.secundario} onClick={exportar} disabled={!filas.length}>
-            <FontAwesomeIcon icon={faFileCsv} aria-hidden="true" />
+            <FontAwesomeIcon icon={faFileExcel} aria-hidden="true" />
             Exportar
           </button>
         }

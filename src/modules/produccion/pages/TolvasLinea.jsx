@@ -19,7 +19,7 @@ import { useSesion } from '@/shared/lib/auth';
 import { hoyISO } from '@/shared/lib/format';
 import { CALIDAD_TOLVA, calidadDeTolva, conectarTolva, getTolvas, vaciarTolva } from '@/shared/lib/tolvas';
 import { getHistorial } from '@/modules/monitoreo/lib/api';
-import { getOrdenesBejerman, porLinea } from '@/modules/programacion/lib/api';
+import { getOrdenesProduccion, porLinea } from '@/modules/programacion/lib/api';
 
 const comparar = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true });
 
@@ -35,14 +35,14 @@ export default function TolvasLinea() {
     async () => {
       // Los lotes traen la decisión de Calidad; alcanza con los últimos días
       const [ordenes, tolvas, lotes] = await Promise.all([
-        getOrdenesBejerman().catch(() => []),
+        getOrdenesProduccion().catch(() => []),
         getTolvas(),
         getHistorial({ sector: 'todos', desde: hoyISO(-6), hasta: hoyISO(0) }).catch(() => []),
       ]);
       return { ordenes, tolvas, lotes };
     },
     [],
-    { inicial: { ordenes: [], tolvas: [], lotes: [] }, intervaloMs: 60000 },
+    { inicial: { ordenes: [], tolvas: [], lotes: [] }, intervaloMs: 10000 },
   );
 
   // Prioridad de cada orden dentro de su línea

@@ -8,6 +8,7 @@ import {
   faGears,
   faWarehouse,
   faUserCheck,
+  faUserGear,
   faScrewdriverWrench,
   faClipboardCheck,
   faClockRotateLeft,
@@ -46,7 +47,7 @@ export const MODULOS = [
   {
     key: 'programacion',
     label: 'Programación',
-    descripcion: 'Órdenes de producción leídas de Bejerman y su prioridad por línea.',
+    descripcion: 'Órdenes de producción y su prioridad por línea.',
     corta: 'Órdenes y prioridad por línea',
     icono: faClipboardList,
     permiso: 'programacion.ver',
@@ -133,12 +134,14 @@ export const MODULOS = [
   {
     key: 'administracion',
     label: 'Administración',
-    descripcion: 'Maestro de tolvas: receta de cada producto a partir de su código.',
-    corta: 'Recetas del maestro de tolvas',
+    descripcion: 'Maestro de tolvas (receta de cada producto a partir de su código) y usuarios del sistema.',
+    corta: 'Recetas del maestro de tolvas y usuarios',
     icono: faScrewdriverWrench,
     permiso: 'admin.ver',
     menu: [
       { to: '/administracion/tolvas', label: 'Maestro de tolvas', sub: 'Recetas por código', icono: faFlask },
+      // Solo el superadministrador entra (al resto la ruta le muestra el aviso de permiso)
+      { to: '/administracion/usuarios', label: 'Usuarios', sub: 'Altas, bajas y roles', icono: faUserGear },
     ],
   },
 ];

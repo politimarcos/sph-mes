@@ -1,23 +1,24 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faClockRotateLeft, faFileCsv } from '@fortawesome/free-solid-svg-icons';
+import { faClockRotateLeft, faFileExcel } from '@fortawesome/free-solid-svg-icons';
 import { Campo, Card, Encabezado, EstadoConsulta } from '@/shared/components/base';
 import DataTable from '@/shared/components/DataTable';
 import { BOTON, INPUT } from '@/shared/components/clases';
 import { ChipEstado } from '@/shared/components/ui';
-import { descargarCSV } from '@/shared/lib/csv';
-import { fechaCorta } from '@/shared/lib/format';
+import { descargarExcel } from '@/shared/lib/excel';
+import { aFecha, fechaCorta } from '@/shared/lib/format';
 import { areaDe } from '@/modules/monitoreo/config';
 import { REVISADOS, useLotesCalidad } from '../lib/useLotesCalidad';
 import FiltroPeriodo from '../components/FiltroPeriodo';
 import Tooltip from '@/shared/components/Tooltip';
 
-const fechaHora = (iso) => (iso ? new Date(iso).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+const fechaHora = (ts) => (ts ? aFecha(ts).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
 
 /** Registro de decisiones de Calidad sobre lotes de producción (trazabilidad / auditoría). */
 export default function Decisiones() {
-  const { filas, cargando, error, periodo, setPeriodo } = useLotesCalidad(29);
+  // Solo los lotes revisados (filtro estado de la API): así el tope de 500 no deja afuera decisiones
+  const { filas, cargando, error, periodo, setPeriodo } = useLotesCalidad(29, { soloRevisados: true });
   const [decision, setDecision] = useState('todas');
 
   const revisados = useMemo(
@@ -32,7 +33,7 @@ export default function Decisiones() {
   const nroItem = new Map(revisados.map((l, i) => [l.id, i + 1]));
 
   const exportar = () =>
-    descargarCSV('decisiones-calidad.csv', revisados, [
+    descargarExcel('decisiones-calidad.xlsx', revisados, [
       { titulo: 'Lote', valor: (l) => l.id },
       { titulo: 'Producto', valor: (l) => l.nombre_producto },
       { titulo: 'Código de barras', valor: (l) => l.codigo_barra },
@@ -95,7 +96,7 @@ export default function Decisiones() {
         icono={faClockRotateLeft}
         acciones={
           <button type="button" className={BOTON.secundario} onClick={exportar} disabled={!revisados.length}>
-            <FontAwesomeIcon icon={faFileCsv} aria-hidden="true" />
+            <FontAwesomeIcon icon={faFileExcel} aria-hidden="true" />
             Exportar
           </button>
         }

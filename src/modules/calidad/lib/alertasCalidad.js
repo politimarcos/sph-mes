@@ -2,6 +2,7 @@
 // Estilos y toast compartidos en shared/lib/alertas.js.
 import { areaDe } from '@/modules/monitoreo/config';
 import { icon } from '@fortawesome/fontawesome-svg-core';
+import { faClock } from '@fortawesome/free-solid-svg-icons';
 import { CHIP_BASE, CHIP_ESTADO, CHIP_VARIANTS, estadoChip } from '@/shared/lib/estados';
 import { fechaCorta, mmss } from '@/shared/lib/format';
 import { CLASES, alerta, esc, toast } from '@/shared/lib/alertas';
@@ -83,11 +84,33 @@ export async function confirmarQuitarAprobacion(fila) {
   return r.isConfirmed;
 }
 
+// La API manda la fecha de revisión en hora de Argentina, igual que inicio/fin ('2026-11-28 07:15:49').
+// (Antes la base la guardaba en UTC; ya se corrigió en el servidor, así que no se convierte.)
+// Sin zona: se toma tal cual como hora de Argentina. Si algún día viene con zona ('Z' o '-03:00'), se respeta.
+function fechaRevision(fecha) {
+  if (!fecha) return '—';
+  const iso = String(fecha).trim().replace(' ', 'T');
+  const d = new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(iso) ? iso : iso + '-03:00');
+  if (Number.isNaN(d.getTime())) return String(fecha);
+  // Formato 24 h (20:05, 00:00): sin hourCycle, es-AR puede dar 12 h sin a. m./p. m. ("08:05" a la noche)
+  return d.toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hourCycle: 'h23' });
+}
+
+// Fecha en negrita y hora en peso normal, para diferenciarlas ('06/11 14:02' o '28/11/2026, 07:15:49').
+// Si el texto no tiene fecha y hora (ej.: '—'), queda tal cual.
+function fechaHoraHtml(texto) {
+  const m = /^(\S+?),?\s+(\d{1,2}:\d{2}(?::\d{2})?)$/.exec(String(texto));
+  if (!m) return texto;
+  return {
+    html: `<span class="tabular-nums"><span class="font-bold">${esc(m[1])}</span> <span class="font-normal">${esc(m[2])} hs.</span></span>`,
+  };
+}
+
 // Modal con los datos del lote y la decisión de Calidad
 export function mostrarInfoLote(fila) {
   const area = areaDe(fila.area);
   const cal = fila.calidad;
-  // Estado como chip, con los mismos colores que en la tabla
+  // Estado como chip, con los mismos colores que en la tabla. En este modal, estado y tiempo total van en tamaño normal (más grandes que en la tabla)
   const { tipo, texto, icono } = estadoChip(fila.estado);
   const iconoSvg = icon(icono, { classes: ['mr-1.5'] }).html.join('');
   const estadoHtml = `<span class="${CHIP_BASE} ${CHIP_VARIANTS[tipo]} ${CHIP_ESTADO}">${iconoSvg}${esc(texto)}</span>`;
@@ -95,16 +118,32 @@ export function mostrarInfoLote(fila) {
   const filas = [
     ['Producto', fila.nombre_producto],
     ['Lote', `#${fila.id}`],
-    ['Código de barras', fila.codigo_barra],
+    // Mismo estilo que en las tablas: tipografía de códigos (cero con barra), negrita y violeta
+    [
+      'Código de barras',
+      fila.codigo_barra
+        ? {
+            html: `<span class="codigo font-bold tabular-nums text-violet-700 dark:text-violet-300">${esc(fila.codigo_barra)}</span>`,
+          }
+        : '—',
+    ],
     ['Sector / PLC', `${area ? area.label : fila.area} ${fila.sala}`],
-    ['Inicio', fila.inicio ? fechaCorta(fila.inicio) : '—'],
-    ['Fin', fila.fin ? fechaCorta(fila.fin) : '—'],
-    ['Tiempo total', mmss(fila.tiempo_total_s)],
+    ['Inicio', fila.inicio ? fechaHoraHtml(fechaCorta(fila.inicio)) : '—'],
+    ['Fin', fila.fin ? fechaHoraHtml(fechaCorta(fila.fin)) : '—'],
+    // Tiempo total en un badge (gris neutro, con el reloj como en la tabla); sin dato, el guion
+    [
+      'Tiempo total',
+      mmss(fila.tiempo_total_s) === '—'
+        ? '—'
+        : {
+            html: `<span class="${CHIP_BASE} ${CHIP_VARIANTS.neutro} tabular-nums">${icon(faClock, { classes: ['mr-1.5'] }).html.join('')}${esc(mmss(fila.tiempo_total_s))}</span>`,
+          },
+    ],
     ['Estado', { html: estadoHtml }],
   ];
   if (cal) {
     filas.push(['Revisó', cal.usuario || '—']);
-    filas.push(['Fecha de revisión', cal.fecha ? new Date(cal.fecha).toLocaleString('es-AR') : '—']);
+    filas.push(['Fecha de revisión', fechaHoraHtml(fechaRevision(cal.fecha))]);
   }
 
   const tabla = filas

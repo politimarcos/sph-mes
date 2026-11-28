@@ -6,7 +6,7 @@ organizado en módulos independientes.
 
 | Módulo | Ruta | Qué hace | Acceso |
 | --- | --- | --- | --- |
-| **Programación** | `/programacion` | Órdenes de producción leídas de Bejerman, agrupadas por línea; Producción/admin cambian la prioridad o reasignan la línea | `programacion.ver` |
+| **Programación** | `/programacion` | Órdenes de producción agrupadas por línea; Producción/admin cambian la prioridad o reasignan la línea | `programacion.ver` |
 | **Monitoreo** | `/monitoreo` | Salas/PLC en vivo por MQTT: producto, etapa, peso, válvula, receta en curso y gráfico de peso | Libre |
 | **Administración** | `/administracion` | Maestro de tolvas: receta (alcohol, colorante, glicerina, agua, esencia) de cada producto a partir de su código | `admin.ver` |
 | **Calidad** | `/calidad` | Panel con indicadores, revisión de cantidades de las órdenes de producción (antes de Elaboración), bandeja de lotes a liberar (aprobar/rechazar), inspección de materia prima recibida y registro de decisiones exportable | `calidad.ver` |
@@ -73,7 +73,7 @@ src/
     lib/                 auth (sesión + permisos), http (cliente fetch), almacen (repositorio
                          localStorage provisorio), alertas (SweetAlert + toasts), csv, format, estados
   modules/
-    programacion/        lib/api.js (órdenes de Bejerman + prioridad/línea), pages/Ordenes
+    programacion/        lib/api.js (órdenes + prioridad/línea), pages/Ordenes
     administracion/      lib/api.js (maestro de tolvas), pages/ (Recetas, RecetaForm)
     elaboracion/         pages/ (Elaboraciones: cards por PLC + últimas elaboraciones, Historial,
                          EtiquetaDigital; Calidad y Auditoría reusan la etiqueta en sus rutas)
@@ -107,7 +107,7 @@ Imports con alias: `@/` = `src/` (configurado en `vite.config.js` y `jsconfig.js
 
 | Qué | Hoy | Dónde reemplazar |
 | --- | --- | --- |
-| Órdenes de producción | Endpoint `/ordenes_produccion.php` (consulta a la base de Bejerman) **pendiente** | `modules/programacion/lib/api.js` |
+| Órdenes de producción | Endpoint `/ordenes_produccion.php` **pendiente** | `modules/programacion/lib/api.js` |
 | Prioridad y línea de las órdenes | `localStorage` | `leer`/`guardar` en `modules/programacion/lib/api.js` |
 | Revisión de cantidades de las órdenes (Calidad) | `localStorage` | `modules/programacion/lib/revision.js` |
 | Estado de las tolvas físicas (asignación, en línea, vacía) | `localStorage` | `shared/lib/tolvas.js` |
@@ -121,21 +121,15 @@ Para volver a los datos de ejemplo de Compras: borrar las claves `sph-mes:*` del
 
 ## Producción
 
-1. `npm ci && npm run build` y subir el contenido de `dist/` a la raíz del sitio.
-2. Editar **`config.env`** en la raíz del sitio (viene de `public/config.env`): broker MQTT, API y
-   usuarios por perfil. Se aplica al recargar la página, **sin recompilar**.
-   Prioridad de cada valor: `config.env` › `VITE_*` grabada al compilar › valor de fábrica
-   (ver `src/app/entorno.js`). Todo lo que va ahí queda visible en el navegador
-   (por eso el usuario MQTT es de solo lectura).
-3. Configurar en el servidor web (Nginx o Apache):
-   - **Fallback de rutas** a `index.html` (para que `/calidad/pendientes` funcione al recargar).
-   - **Proxy de `/api`** hacia la API PHP (`http://10.200.1.243:8080`; no envía CORS).
-   - **Proxy de `/mqtt`** hacia el WebSocket del broker (`:9001`) si el sitio va por HTTPS,
-     compilando con `VITE_MQTT_URL=wss://<dominio>/mqtt`.
-4. Probar primero con `/?demo` (sin API ni broker) y después sin demo.
+La guía completa (Docker, Nginx, checklist y problemas comunes) está en [`docs/Deploy-servidor.md`](docs/Deploy-servidor.md).
 
-El detalle de cada variable, ejemplos de configuración de Nginx/Apache y un checklist de
-problemas comunes están en el documento *SPH MES: configuración (.env) y despliegue en servidor*.
+1. `npm ci && npm run build` (o `docker build` con el `Dockerfile` del repo) y servir el contenido de `dist/`.
+2. Completar en el servidor **`config.env`** (raíz del sitio, sale de `public/config.env`): sobre todo `MQTT_PASS`.
+   Se edita sin recompilar y se aplica con F5. Lo descarga el navegador: el usuario MQTT es de solo lectura.
+   `.env.example` / `.env.local` son solo para desarrollo.
+3. En el servidor web (`nginx.conf` del repo): fallback a `index.html`, proxy de `/api` a la API PHP
+   y de `/mqtt` al broker (WebSocket).
+4. Probar primero con `/?demo` (sin API ni broker) y después sin demo.
 
 Rutas viejas que redirigen solas: `/historial` y `/monitoreo/historial` → `/elaboracion/historial`;
 `/lotes/:id` y `/monitoreo/lotes/:id` → `/elaboracion/lotes/:id`.

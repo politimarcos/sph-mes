@@ -17,6 +17,62 @@ html.dark .textura-fondo {
   background-size: 220px 220px;
 }
 
+/*
+ * Barras de scroll con estilo propio (solo escritorio: mouse o trackpad; en táctiles queda la nativa).
+ * Finas, redondeadas, fondo transparente y el "pulgar" en gris discreto (más oscuro en modo oscuro).
+ * Chrome/Edge/Safari usan ::-webkit-scrollbar; Firefox no lo soporta y usa scrollbar-color.
+ * OJO: en Chrome, si un elemento tiene scrollbar-color, se ignora ::-webkit-scrollbar: por eso
+ * scrollbar-color va solo para los navegadores sin ::-webkit-scrollbar.
+ */
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    /* El borde transparente + background-clip deja el pulgar más fino que la barra (aire alrededor) */
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background: rgb(156 163 175 / 0.5) padding-box; /* gray-400 */
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(107 114 128 / 0.7) padding-box; /* gray-500 */
+  }
+
+  html.dark ::-webkit-scrollbar-thumb {
+    background: rgb(71 85 105 / 0.6) padding-box; /* slate-600 */
+  }
+
+  html.dark ::-webkit-scrollbar-thumb:hover {
+    background: rgb(100 116 139 / 0.8) padding-box; /* slate-500 */
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Firefox */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(156 163 175 / 0.6) transparent;
+    }
+
+    html.dark * {
+      scrollbar-color: rgb(71 85 105 / 0.7) transparent;
+    }
+  }
+}
+
 @layer utilities {
   /* Scroll sin barra visible (solapas de módulos) */
   .sin-scrollbar {

@@ -49,7 +49,7 @@ export default function TolvasControlar() {
       return { tolvas, lotes, auditorias };
     },
     [],
-    { inicial: { tolvas: [], lotes: [], auditorias: {} } },
+    { inicial: { tolvas: [], lotes: [], auditorias: {} }, intervaloMs: 10000 },
   );
 
   // Ciclos de tolva cuyo lote aprobó Calidad, con su control de Auditoría
@@ -288,14 +288,14 @@ export default function TolvasControlar() {
             clave={(c) => c.id}
             minWidth={1080}
             buscador={false}
-            exportar="tolvas-a-controlar.csv"
+            exportar="tolvas-a-controlar.xlsx"
           />
         )}
         <Nota>
           El control de Auditoría es documental y no bloquea el uso de la tolva. El lote del PLC abre la etiqueta digital con
           lo dosificado contra la receta. Se muestran los lotes de los últimos 30 días.
         </Nota>
-        {!puedeRegistrar && <Nota>Tu perfil es de consulta: solo Auditoría o el administrador pueden registrar controles.</Nota>}
+        {!puedeRegistrar && <Nota>Solo Auditoría o el administrador pueden registrar controles.</Nota>}
       </Card>
     </div>
   );

@@ -17,7 +17,7 @@ import { useConsulta } from '@/shared/hooks/useConsulta';
 import { CLASES, alerta, esc } from '@/shared/lib/alertas';
 import { useSesion } from '@/shared/lib/auth';
 import { num } from '@/shared/lib/format';
-import { getOrdenesBejerman, porLinea } from '@/modules/programacion/lib/api';
+import { getOrdenesProduccion, porLinea } from '@/modules/programacion/lib/api';
 import { cantidad, fecha } from '@/modules/programacion/lib/formato';
 import { ESTADOS_REVISION, estadoRevision, quitarRevision, registrarRevision } from '@/modules/programacion/lib/revision';
 import ChipRevision from '@/modules/programacion/components/ChipRevision';
@@ -72,7 +72,10 @@ export default function OrdenesRevisar() {
 
   const { datos, cargando, error, recargar } = useConsulta(
     async () => {
-      const [ordenes, recetas] = await Promise.all([getOrdenesBejerman(), getRecetas()]);
+      // Primero las órdenes (sin ellas no hay nada que revisar). Si falta el listado del
+      // maestro de tolvas en la API, las órdenes se muestran igual, sin receta.
+      const ordenes = await getOrdenesProduccion();
+      const recetas = await getRecetas().catch((e) => (e.sinApi ? [] : Promise.reject(e)));
       return { ordenes, recetas };
     },
     [],
@@ -292,12 +295,12 @@ export default function OrdenesRevisar() {
             clave={(o) => o.numero}
             minWidth={1100}
             buscador={false}
-            exportar="ordenes-a-revisar.csv"
+            exportar="ordenes-a-revisar.xlsx"
           />
         )}
-        {!puedeAprobar && <Nota>Tu perfil es de consulta: solo Calidad o el administrador pueden aprobar.</Nota>}
+        {!puedeAprobar && <Nota>Solo Calidad o el administrador pueden aprobar.</Nota>}
         <Nota>
-          {ESTADOS_REVISION.rechazado.texto}: la orden vuelve a Programación para corregirla en Bejerman. Las
+          {ESTADOS_REVISION.rechazado.texto}: la orden vuelve a Programación para corregirla. Las
           cantidades de la receta son las del maestro de tolvas.
         </Nota>
       </Card>

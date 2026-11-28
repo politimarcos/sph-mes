@@ -37,7 +37,7 @@ export function revisionesOrdenesDemo() {
     24051: r('aprobado', 20),
     24052: r('aprobado', 18),
     24055: r('aprobado', 6),
-    24056: r('rechazado', 5, 'La cantidad no coincide con el plan semanal: corregir en Bejerman.'),
+    24056: r('rechazado', 5, 'La cantidad no coincide con el plan semanal: corregir la orden.'),
     24059: r('aprobado', 3),
     24060: r('aprobado', 2),
   };

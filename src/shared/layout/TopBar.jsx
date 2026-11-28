@@ -6,13 +6,14 @@ import Reloj from '@/shared/components/Reloj';
 import SaphirusLogo from '@/shared/components/SaphirusLogo';
 import SesionMenu from '@/shared/components/SesionMenu';
 import ThemeToggle from '@/shared/components/ThemeToggle';
+import InstalarApp from '@/shared/components/InstalarApp';
 import Tooltip from '@/shared/components/Tooltip';
 
 export default function TopBar({ menuOpen, onToggleMenu }) {
   const { titulo, sub } = useTituloVista();
 
   return (
-    <header className="textura-fondo flex h-[72px] flex-none items-center gap-2.5 relative z-10 border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 sm:gap-4 sm:px-6">
+    <header className="textura-fondo flex h-[72px] flex-none items-center gap-2.5 relative z-40 border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 sm:gap-4 sm:px-6">
       {/* Mobile: hamburguesa que abre/cierra el menú (en escritorio se maneja desde el propio menú) */}
       <button
         type="button"
@@ -54,6 +55,9 @@ export default function TopBar({ menuOpen, onToggleMenu }) {
       <Reloj className="hidden sm:flex" />
 
       <SesionMenu />
+
+      {/* Solo aparece si la app se puede instalar (y todavía no está instalada) */}
+      <InstalarApp />
 
       <ThemeToggle />
     </header>

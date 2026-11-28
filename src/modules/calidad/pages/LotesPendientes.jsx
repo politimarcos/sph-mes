@@ -142,13 +142,13 @@ export default function LotesPendientes() {
             columnasMedio={[columnaItem]}
             columnasExtra={[columnaEspera]}
             buscador={false}
-            exportar="lotes-a-liberar.csv"
+            exportar="lotes-a-liberar.xlsx"
           />
         )}
         <Nota>
           El tiempo en cuarentena se cuenta desde el fin de la elaboración. Las más demoradas aparecen primero.
         </Nota>
-        {!puedeAprobar && <Nota>Tu perfil es de consulta: solo Calidad o el administrador pueden aprobar.</Nota>}
+        {!puedeAprobar && <Nota>Solo Calidad o el administrador pueden aprobar.</Nota>}
       </Card>
     </div>
   );

@@ -9,8 +9,9 @@ import { useConsulta } from '@/shared/hooks/useConsulta';
 import { confirmar, toast } from '@/shared/lib/alertas';
 import { useSesion } from '@/shared/lib/auth';
 import { num } from '@/shared/lib/format';
-import { BASE_KG, INSUMOS, TAMANOS_TOLVA, aPantalla, eliminarReceta, escalar, getRecetas, totalKg } from '../lib/api';
+import { BASE_KG, INSUMOS, MAESTRO_EDITABLE, TAMANOS_TOLVA, aPantalla, eliminarReceta, escalar, getRecetas, totalKg } from '../lib/api';
 import Tooltip from '@/shared/components/Tooltip';
+import ConsultaReceta from '../components/ConsultaReceta';
 
 const cant = (v) =>
   v === '' || v === null || v === undefined
@@ -22,7 +23,8 @@ const BOTON_ICONO =
 
 export default function Recetas() {
   const { puede } = useSesion();
-  const puedeEditar = puede('admin.editar');
+  // Alta/edición/baja solo donde hay dónde guardarlas (hoy, solo en ?demo: la API no tiene endpoint)
+  const puedeEditar = puede('admin.editar') && MAESTRO_EDITABLE;
   const { datos, cargando, error, recargar } = useConsulta(getRecetas, [], { inicial: [] });
   const [texto, setTexto] = useState('');
   const [kg, setKg] = useState(BASE_KG);
@@ -147,6 +149,8 @@ export default function Recetas() {
         }
       />
 
+      <ConsultaReceta />
+
       <Card className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <CardTitulo icono={faFlask} extra={`${filas.length} recetas`}>
@@ -204,7 +208,7 @@ export default function Recetas() {
             clave={(r) => r.id}
             minWidth={1060}
             buscador={false}
-            exportar={`maestro-de-tolvas-${kg}kg.csv`}
+            exportar={`maestro-de-tolvas-${kg}kg.xlsx`}
           />
         )}
       </Card>

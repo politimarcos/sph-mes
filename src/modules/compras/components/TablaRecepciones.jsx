@@ -119,7 +119,7 @@ export default function TablaRecepciones({ filas, mp, orden, onDictaminar }) {
       filas={filas}
       clave={(r) => r.id}
       minWidth={900}
-      exportar="recepciones-materia-prima.csv"
+      exportar="recepciones-materia-prima.xlsx"
     />
   );
 }

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRefresco } from '@/shared/hooks/useRefresco';
 import LotesTable from '@/shared/components/LotesTable';
 import { Chip, labelClass, subClass } from '@/shared/components/ui';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -15,7 +16,7 @@ import { mostrarInfoLote } from '@/modules/calidad/lib/alertasCalidad';
 import { hoyISO } from '@/shared/lib/format';
 import { useAprobacionCalidad } from '@/modules/calidad/lib/useAprobacionCalidad';
 
-const CARD = 'rounded-md bg-white/70 dark:bg-slate-900/60 shadow-md dark:shadow-none px-4 py-[18px] sm:px-[22px]';
+const CARD = 'rounded-md bg-white dark:bg-slate-900/60 shadow-md dark:shadow-none px-4 py-[18px] sm:px-[22px]';
 
 const inicial = () => ({
   sector: 'todos',
@@ -77,6 +78,28 @@ export default function Historial() {
       cancelado = true;
     };
   }, [aplicado]);
+
+  // Refresco en segundo plano: trae los cambios hechos desde otra PC (aprobaciones de Calidad,
+  // lotes nuevos). Si falla, la tabla queda como estaba; si mientras tanto cambió el filtro, se descarta.
+  const aplicadoRef = useRef(aplicado);
+  useEffect(() => {
+    aplicadoRef.current = aplicado;
+  }, [aplicado]);
+  useRefresco(() => {
+    const filtro = aplicadoRef.current;
+    getHistorial(filtro)
+      .then((data) => {
+        if (aplicadoRef.current !== filtro) return;
+        setFilas(data);
+        setAviso({
+          texto: data.length ? '' : 'Ninguna elaboración cumple con los filtros elegidos.',
+          error: false,
+        });
+      })
+      .catch(() => {
+        /* queda como estaba */
+      });
+  });
 
   const cambiar = (campo) => (e) =>
     setForm((f) => ({ ...f, [campo]: e.target.value }));
@@ -260,7 +283,7 @@ export default function Historial() {
           minWidth={puedeAprobar ? 880 : 720}
           onAprobar={puedeAprobar ? onAprobar : undefined}
           onInfo={puedeAprobar ? mostrarInfoLote : undefined}
-          exportar="historial-elaboraciones.csv"
+          exportar="historial-elaboraciones.xlsx"
         />
 
         <span

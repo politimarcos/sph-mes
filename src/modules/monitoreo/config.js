@@ -1,15 +1,22 @@
 // Configuración del monitor de salas.
-// Broker y API se toman de config.env (servidor) o de .env.local (ver src/app/entorno.js).
-// OJO: el usuario MQTT debe ser de SOLO LECTURA.
+// Broker y API se toman de config.env (servidor) o de .env.local (ver shared/lib/entorno.js).
+// Por defecto se usa la ruta del mismo sitio (/mqtt), que redirige el servidor web
+// (en desarrollo, el proxy de Vite). OJO: el usuario MQTT debe ser de SOLO LECTURA.
 
-import { env } from '@/app/entorno';
+import { env } from '@/shared/lib/entorno';
+
+// Una ruta como "/mqtt" se completa con la dirección del sitio: wss si es HTTPS, ws si es HTTP
+const urlMqtt = (valor) =>
+  valor.startsWith('/')
+    ? `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${valor}`
+    : valor;
 
 export const CONFIG = {
-  // MQTT por WebSocket. En producción: wss://servidor/mqtt
-  MQTT_URL: env('MQTT_URL', 'ws://10.200.1.243:9001'),
+  // MQTT por WebSocket: ruta del mismo sitio o URL completa (ws://... o wss://...)
+  MQTT_URL: urlMqtt(env('MQTT_URL', '/mqtt')),
   MQTT_USER: env('MQTT_USER', 'web_lectura'),
   MQTT_PASS: env('MQTT_PASS'),
-  BROKER_ETIQUETA: env('BROKER_ETIQUETA', '10.200.1.243'),
+  BROKER_ETIQUETA: env('BROKER_ETIQUETA', window.location.hostname),
 
   // La URL de la API PHP está en src/app/config.js (API_BASE).
 

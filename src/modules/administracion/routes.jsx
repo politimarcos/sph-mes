@@ -4,6 +4,7 @@ import RequierePermiso from '@/shared/components/RequierePermiso';
 
 const Recetas = lazy(() => import('./pages/Recetas'));
 const RecetaForm = lazy(() => import('./pages/RecetaForm'));
+const Usuarios = lazy(() => import('./pages/Usuarios'));
 
 const SUB = 'Administración';
 
@@ -20,5 +21,11 @@ export const rutasAdministracion = [
     path: 'tolvas/:id/editar',
     element: <RequierePermiso permiso="admin.editar"><RecetaForm /></RequierePermiso>,
     handle: { titulo: 'Editar receta', sub: SUB },
+  },
+  // Usuarios: solo el superadministrador (usuarios.php también responde 403 a los demás)
+  {
+    path: 'usuarios',
+    element: <RequierePermiso permiso="usuarios.admin"><Usuarios /></RequierePermiso>,
+    handle: { titulo: 'Usuarios', sub: SUB },
   },
 ];

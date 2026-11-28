@@ -19,11 +19,18 @@
 //   - La esencia se identifica por el código MP de la esencia en la receta del maestro.
 //   - Auditoría controla después y no bloquea el uso (confirmado).
 //
-// PROVISORIO: se guarda en este navegador (localStorage). Cuando exista el endpoint, reemplazar
-// el cuerpo de estas funciones por llamadas a la API sin tocar las pantallas.
+// PENDIENTE: no hay endpoint de tolvas. Con datos reales las pantallas muestran "pendiente"
+// y no se guarda nada. Modo demo (?demo): se guarda en este navegador (localStorage).
+import { DEMO } from '@/modules/monitoreo/lib/demo';
 import { crearColeccion } from './almacen';
+import { sinApi } from './http';
 
-const tolvas = crearColeccion('tolvas');
+const tolvasDemo = crearColeccion('tolvas.demo');
+const SIN_API = 'el registro de tolvas (asignación, conexión en línea y vaciado)';
+// Con datos reales cualquier operación responde "pendiente"
+const tolvas = DEMO
+  ? tolvasDemo
+  : { listar: () => sinApi(SIN_API), guardar: () => sinApi(SIN_API) };
 
 export const ESTADOS_TOLVA = {
   elaboracion: { tipo: 'curso', texto: 'En elaboración' },

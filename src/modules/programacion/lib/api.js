@@ -1,28 +1,30 @@
 // API del módulo Programación (órdenes de producción).
 //
-// Según el relevamiento: las órdenes se cargan en Bejerman (a mano) y el MES NO lo reemplaza,
-// las LEE de la base que usa Bejerman. Cada orden trae cantidad de producto, línea de
+// Cada orden trae cantidad de producto, línea de
 // elaboración y lote (vencimiento, si está). El código de barras es el del producto.
 // La prioridad está dada por la numeración en cada línea; Producción o el administrador
 // pueden modificarla o reasignar la orden a otra línea.
-// Tamaño de tolva (250 o 1000 kg): lo define Programación en la orden. Si Bejerman lo trae
+// Tamaño de tolva (250 o 1000 kg): lo define Programación en la orden. Si la orden lo trae
 // (tamano_tolva), se usa ese; si no, se asigna en el MES.
 //
-// PENDIENTE: el endpoint que consulta la base de Bejerman. Se espera que devuelva un array:
+// PENDIENTE: el endpoint de órdenes de producción. Se espera que devuelva un array:
 //   [{ numero, producto, codigo_barras, cantidad, linea, lote, vencimiento, tamano_tolva? }]
 // numero = número de producción (es el que después se usa para matchear con el PLC).
 //
-// PROVISORIO: los cambios de prioridad y de línea se guardan en este navegador
-// (localStorage) porque todavía no hay dónde persistirlos. Cuando exista el endpoint,
-// reemplazar leer/guardar por llamadas a la API sin tocar las pantallas.
+// Datos reales: si el endpoint todavía no existe (404) la pantalla muestra "pendiente";
+// no hay órdenes de ejemplo. Los cambios de prioridad, de línea y de tamaño de tolva tampoco
+// tienen endpoint: con datos reales no se guardan en ningún lado (PENDIENTE).
+// Modo demo (?demo): órdenes simuladas y cambios guardados en este navegador (localStorage).
 import { DEMO } from '@/modules/monitoreo/lib/demo';
-import { http } from '@/shared/lib/http';
+import { ErrorSinApi, http } from '@/shared/lib/http';
 import { ordenesDemo } from './demo';
 import { aplicarRevisiones } from './revision';
 
-const CLAVE = 'sph-programacion';
+const CLAVE = 'sph-programacion-demo';
+const SIN_AJUSTES = 'dónde guardar la prioridad, el cambio de línea ni el tamaño de tolva de las órdenes';
 
 const leer = () => {
+  if (!DEMO) return { lineas: {}, orden: {}, tolvas: {} };
   try {
     const d = JSON.parse(localStorage.getItem(CLAVE) || 'null');
     return { lineas: d?.lineas || {}, orden: d?.orden || {}, tolvas: d?.tolvas || {} };
@@ -32,6 +34,7 @@ const leer = () => {
 };
 
 const guardar = (datos) => {
+  if (!DEMO) throw new ErrorSinApi(SIN_AJUSTES);
   try {
     localStorage.setItem(CLAVE, JSON.stringify(datos));
   } catch {
@@ -44,14 +47,19 @@ const texto = (v) => (v === null || v === undefined ? '' : String(v));
 // Orden natural: '2' < '10', 'Línea 2' < 'Línea 10'
 export const comparar = (a, b) => texto(a).localeCompare(texto(b), 'es', { numeric: true });
 
-/** Órdenes de producción tal como vienen de Bejerman. En modo demo (?demo) usa órdenes simuladas. */
-export const getOrdenesBejerman = () =>
-  DEMO ? Promise.resolve(ordenesDemo()) : http.get('/ordenes_produccion.php');
+/** Órdenes de producción tal como vienen de la API. En modo demo (?demo) usa órdenes simuladas. */
+export const getOrdenesProduccion = () =>
+  DEMO
+    ? Promise.resolve(ordenesDemo())
+    : http.get('/ordenes_produccion.php').catch((e) => {
+        if (e.status === 404) throw new ErrorSinApi('las órdenes de producción (ordenes_produccion.php)');
+        throw e;
+      });
 
 /**
  * Agrupa las órdenes por línea (aplicando las reasignaciones) y las ordena por prioridad:
  * primero el orden que fijó Producción y, para el resto, la numeración.
- * Devuelve [{ linea, ordenes: [{ ...orden, prioridad, linea_bejerman, reasignacion, revision, tolva_kg }] }].
+ * Devuelve [{ linea, ordenes: [{ ...orden, prioridad, linea_original, reasignacion, revision, tolva_kg }] }].
  * tolva_kg: tamaño de tolva asignado (número) o null si todavía no se definió.
  */
 export function porLinea(ordenes) {
@@ -63,7 +71,7 @@ export function porLinea(ordenes) {
     return {
       ...o,
       numero,
-      linea_bejerman: texto(o.linea),
+      linea_original: texto(o.linea),
       linea: r ? r.linea : texto(o.linea),
       reasignacion: r,
       tolva_kg: tolva === null || tolva === undefined || tolva === '' ? null : Number(tolva),
@@ -109,7 +117,7 @@ export async function moverOrden(linea, numeros, desde, hacia) {
 export async function reasignarLinea(orden, nueva, numerosDestino, usuario) {
   const aj = leer();
   for (const l of Object.keys(aj.orden)) aj.orden[l] = aj.orden[l].filter((n) => n !== orden.numero);
-  if (nueva === orden.linea_bejerman) delete aj.lineas[orden.numero];
+  if (nueva === orden.linea_original) delete aj.lineas[orden.numero];
   else aj.lineas[orden.numero] = { linea: nueva, usuario, fecha: new Date().toISOString() };
   aj.orden[nueva] = [...numerosDestino.filter((n) => n !== orden.numero), orden.numero];
   guardar(aj);

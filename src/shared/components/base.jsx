@@ -134,7 +134,9 @@ export function GrillaKpi({ columnas = 4, children }) {
 
 /** Mensaje de estado de una consulta: cargando, error o vacío. Devuelve null si no hay nada que decir. */
 export function EstadoConsulta({ cargando, error, vacio, textoVacio = 'No hay datos para mostrar.' }) {
-  if (error) {
+  // Falta el endpoint en la API: sin cartel de aviso, se muestra como "sin datos"
+  const sinDatos = Boolean(error?.sinApi);
+  if (error && !sinDatos) {
     return (
       <p role="alert" className="m-0 text-sm font-medium text-red-600 dark:text-red-400">
         No se pudo consultar ({error.message}).
@@ -142,7 +144,7 @@ export function EstadoConsulta({ cargando, error, vacio, textoVacio = 'No hay da
     );
   }
   if (cargando) return <p className={`m-0 ${subClass}`}>Cargando…</p>;
-  if (vacio) {
+  if (vacio || sinDatos) {
     return (
       <p className="m-0 flex items-center gap-2 py-4 text-[15px] font-medium text-gray-600 dark:text-slate-300">
         <FontAwesomeIcon icon={faInbox} aria-hidden="true" />

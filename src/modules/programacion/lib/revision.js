@@ -5,19 +5,21 @@
 //
 // SUPUESTOS (a confirmar):
 //   - Calidad aprueba o rechaza la orden completa (con comentario si rechaza).
-//   - Una orden rechazada vuelve a Programación para corregirla en Bejerman; Calidad puede
+//   - Una orden rechazada vuelve a Programación para corregirla; Calidad puede
 //     quitar el rechazo para volver a revisarla.
 //
-// PROVISORIO: las decisiones se guardan en este navegador (localStorage), por número de
-// producción. Cuando exista el endpoint, reemplazar leer/guardar por llamadas a la API.
+// PENDIENTE: no hay endpoint. Con datos reales no se guarda nada (las órdenes tampoco llegan).
+// Modo demo (?demo): se guardan en este navegador (localStorage), por número de producción.
 import { faCircleCheck, faCircleXmark, faHourglassHalf } from '@fortawesome/free-solid-svg-icons';
 import { revisionesOrdenesDemo } from '@/modules/calidad/lib/demo';
 import { DEMO } from '@/modules/monitoreo/lib/demo';
+import { ErrorSinApi } from '@/shared/lib/http';
 
-// En modo demo (?demo) se usa otra clave, sembrada con revisiones de ejemplo
-const CLAVE = DEMO ? 'sph-revision-ordenes-demo' : 'sph-revision-ordenes';
+// Solo demo: clave sembrada con revisiones de ejemplo
+const CLAVE = 'sph-revision-ordenes-demo';
 
 const leer = () => {
+  if (!DEMO) return {};
   try {
     const guardado = localStorage.getItem(CLAVE);
     // En demo, la primera vez se siembran las decisiones de ejemplo
@@ -33,6 +35,7 @@ const leer = () => {
 };
 
 const guardar = (datos) => {
+  if (!DEMO) throw new ErrorSinApi('dónde guardar la revisión de cantidades de las órdenes');
   try {
     localStorage.setItem(CLAVE, JSON.stringify(datos));
   } catch {

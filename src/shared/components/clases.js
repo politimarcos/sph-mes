@@ -3,7 +3,7 @@
 
 // Sombra y relleno comunes; el fondo y la forma (puntas) los define cada variante.
 export const CARD_RELLENO = 'shadow-md dark:shadow-none px-4 py-[18px] sm:px-[22px]';
-const CARD_BASE = `bg-white/70 dark:bg-slate-900/60 ${CARD_RELLENO}`;
+const CARD_BASE = `bg-white dark:bg-slate-900/60 ${CARD_RELLENO}`;
 /** Card estándar, con puntas redondeadas (también los KPI). */
 export const CARD = `rounded-md ${CARD_BASE}`;
 /**
@@ -56,7 +56,7 @@ export const INPUT =
   'min-h-11 w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-gray-200 dark:bg-slate-950 px-3 py-1.5 text-[15px] font-medium text-gray-900 dark:text-white';
 export const CAMPO = 'flex min-w-[140px] flex-1 basis-[150px] flex-col gap-1.5';
 export const TH =
-  'px-1.5 py-2 text-[13px] font-bold uppercase tracking-[0.8px] text-gray-600 dark:text-slate-300';
+  'px-1.5 py-2 text-[11px] font-bold uppercase tracking-[0.6px] text-gray-600 dark:text-slate-300';
 export const TD = 'px-1.5 py-2 align-middle text-[15px] font-medium';
 
 const BOTON_BASE =

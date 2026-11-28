@@ -1,5 +1,5 @@
 // Órdenes de producción simuladas para el modo demo (?demo en la URL), con la misma forma
-// que se espera de ordenes_produccion.php (Bejerman):
+// que se espera de ordenes_produccion.php:
 //   [{ numero, producto, codigo_barras, cantidad, linea, lote, vencimiento, tamano_tolva? }]
 // Siempre son las mismas; los vencimientos se calculan desde hoy para que nunca queden viejos.
 // Algunas no traen tamano_tolva, para probar la asignación de tolva en el MES.
@@ -47,7 +47,7 @@ export function ordenesDemo() {
       cantidad,
       linea,
       lote: `L${anio}-${String(310 + i).padStart(4, '0')}`,
-      // Vencimiento a 18 meses; uno sin dato, como puede venir de Bejerman
+      // Vencimiento a 18 meses; uno sin dato, como puede venir de la API
       vencimiento: i === 6 ? null : isoEnDias(540 + i * 3),
       tamano_tolva: tolva,
     };

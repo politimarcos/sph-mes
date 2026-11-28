@@ -137,7 +137,7 @@ export default function Proveedores() {
             clave={(p) => p.id}
             minWidth={820}
             claseFila={(p) => (p.activo ? '' : 'opacity-60')}
-            exportar="proveedores.csv"
+            exportar="proveedores.xlsx"
           />
         )}
       </Card>

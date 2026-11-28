@@ -1,12 +1,13 @@
 // Configuración en tiempo de ejecución: lee /config.env al abrir la web.
 //
 // config.env (en public/, queda en la raíz de dist/) se edita directamente en el
-// servidor: cambiar broker, API o credenciales NO requiere volver a compilar.
+// servidor: cambiar broker o API NO requiere volver a compilar.
+// Los usuarios NO van acá: están en la base y los valida la API (login.php).
 //
 // Prioridad de cada valor:
 //   1. config.env del servidor (si la clave tiene valor)
 //   2. variable VITE_<CLAVE> grabada al compilar (.env.local / .env.production.local)
-//   3. valor por defecto del código
+//   3. valor por defecto del código (los que ya funcionan en planta)
 //
 // Formato: CLAVE=valor por línea; "#" comenta; comillas opcionales; el prefijo VITE_ es opcional.
 

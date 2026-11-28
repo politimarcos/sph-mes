@@ -1,16 +1,26 @@
 // API del módulo Compras.
 //
-// PROVISORIO: todavía no hay backend, los datos viven en localStorage (shared/lib/almacen.js).
-// Todas las funciones devuelven Promesas con la misma forma que tendrá la API real:
-// para conectarla, reemplazar el cuerpo de cada función por http.get/post/put
-// (shared/lib/http.js) sin tocar las pantallas.
-import { ahoraISO, crearColeccion, numerar } from '@/shared/lib/almacen';
+// PENDIENTE: todavía no hay backend. Con datos reales todas las funciones responden
+// "pendiente" (no se muestran los datos de ejemplo). Modo demo (?demo): datos de ejemplo en
+// este navegador (localStorage, shared/lib/almacen.js). Todas las funciones devuelven Promesas
+// con la misma forma que tendrá la API real: para conectarla, reemplazar el cuerpo de cada
+// función por http.get/post/put (shared/lib/http.js) sin tocar las pantallas.
+import { DEMO } from '@/modules/monitoreo/lib/demo';
+import { ahoraISO, crearColeccion as crearColeccionDemo, numerar } from '@/shared/lib/almacen';
+import { sinApi } from '@/shared/lib/http';
 import {
   materiasPrimasSemilla,
   ordenesSemilla,
   proveedoresSemilla,
   recepcionesSemilla,
 } from '../data/semilla';
+
+const SIN_API = 'Compras (proveedores, materias primas, órdenes de compra e ingresos de materia prima)';
+const sinColeccion = () => sinApi(SIN_API);
+const crearColeccion = (nombre, semilla) =>
+  DEMO
+    ? crearColeccionDemo(nombre + '.demo', semilla)
+    : { listar: sinColeccion, obtener: sinColeccion, guardar: sinColeccion, eliminar: sinColeccion, reiniciar: sinColeccion };
 
 const proveedores = crearColeccion('compras.proveedores', proveedoresSemilla);
 const materias = crearColeccion('compras.materias', materiasPrimasSemilla);

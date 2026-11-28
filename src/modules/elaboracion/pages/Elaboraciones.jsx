@@ -31,7 +31,7 @@ function CardPlc({ area, plc, activa }) {
       aria-current={activa ? 'page' : undefined}
       aria-label={`PLC ${plc} · ${area.label} · ${estado}`}
       title={activa ? 'Ver todos los PLC' : `Ver las elaboraciones del PLC ${plc} de ${area.label}`}
-      className={`flex min-w-0 flex-col gap-1.5 rounded-md border bg-white/70 px-3.5 py-3 shadow-md transition-transform hover:-translate-y-0.5 dark:bg-slate-900/60 dark:shadow-none ${
+      className={`flex min-w-0 flex-col gap-1.5 rounded-md border bg-white px-3.5 py-3 shadow-md transition-transform hover:-translate-y-0.5 dark:bg-slate-900/60 dark:shadow-none ${
         activa
           ? 'border-teal-600 ring-1 ring-teal-600 dark:border-teal-400 dark:ring-teal-400'
           : 'border-transparent'
@@ -73,7 +73,7 @@ export default function Elaboraciones() {
       return elegido ? getUltimas({ area: areaKey, sala: plc, limit: LIMITE }) : getHistorial({ limit: LIMITE });
     },
     [areaKey, plc, lotesVersion],
-    { inicial: [], intervaloMs: 60000 },
+    { inicial: [], intervaloMs: 10000 },
   );
 
   const titulo = elegido && area ? `${area.label} · PLC ${plc}` : 'Todos los PLC';

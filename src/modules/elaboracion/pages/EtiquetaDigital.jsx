@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useRefresco } from '@/shared/hooks/useRefresco';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleInfo, faClock, faFilePdf, faFlask } from '@fortawesome/free-solid-svg-icons';
@@ -10,7 +11,7 @@ import { descargarRecetaPdf } from '@/modules/monitoreo/lib/recetaPdf';
 import { useAprobacionCalidad } from '@/modules/calidad/lib/useAprobacionCalidad';
 import { codigoMP, fechaCorta, fmt, mmss, num, signo } from '@/shared/lib/format';
 
-const CARD = 'rounded-md bg-white/70 dark:bg-slate-900/60 shadow-md dark:shadow-none px-4 py-[18px] sm:px-[22px]';
+const CARD = 'rounded-md bg-white dark:bg-slate-900/60 shadow-md dark:shadow-none px-4 py-[18px] sm:px-[22px]';
 
 // Detalle de insumos del lote: valores de cada etapa, con su unidad
 const unidad = (e) => e.unidad || 'kg';
@@ -96,6 +97,19 @@ export default function EtiquetaDigital() {
     };
   }, [id]);
 
+  // Refresco en segundo plano: si Calidad cambia el lote desde otra PC, se ve sin apretar F5.
+  // Si falla, queda como estaba; si mientras tanto se abrió otro lote, se descarta.
+  useRefresco(() => {
+    const pedido = id;
+    getLote(pedido)
+      .then((d) => {
+        setEstado((e) => (e.id === pedido && !e.cargando && e.data ? { ...e, data: d } : e));
+      })
+      .catch(() => {
+        /* queda como estaba */
+      });
+  });
+
   const cargando = estado.id !== id || estado.cargando;
   const data = estado.id === id ? estado.data : null;
   const error = estado.id === id ? estado.error : '';
@@ -173,7 +187,7 @@ export default function EtiquetaDigital() {
                 <span className={labelClass}>Inicio</span>
                 <span className="text-[22px] font-bold tabular-nums">
                   {lote.inicio ? (
-                    <Chip tipo="inicio" grande>{fechaCorta(lote.inicio)}</Chip>
+                    <Chip tipo="inicio" chico>{fechaCorta(lote.inicio)}</Chip>
                   ) : (
                     '—'
                   )}
@@ -182,7 +196,7 @@ export default function EtiquetaDigital() {
               <div className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 lg:py-0">
                 <span className={labelClass}>Fin</span>
                 <span className="text-[22px] font-bold tabular-nums">
-                  {lote.fin ? <Chip tipo="fin" grande>{fechaCorta(lote.fin)}</Chip> : '—'}
+                  {lote.fin ? <Chip tipo="fin" chico>{fechaCorta(lote.fin)}</Chip> : '—'}
                 </span>
               </div>
               <div className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 lg:py-0">

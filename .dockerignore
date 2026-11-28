@@ -1,0 +1,6 @@
+# No copiar al contenedor: se instalan/generan adentro (node_modules de Windows no sirve en Linux)
+node_modules
+dist
+.git
+# Solo desarrollo (el build usa .env.production.local, que SÍ se copia)
+.env.local

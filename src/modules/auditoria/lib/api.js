@@ -5,10 +5,13 @@
 //
 // SUPUESTO: el resultado del control es "controlada", con observaciones opcionales.
 //
-// PROVISORIO: se guarda en este navegador (localStorage), por id de ciclo (código@asignación).
-// Cuando exista el endpoint, reemplazar leer/guardar por llamadas a la API.
+// PENDIENTE: no hay endpoint. Con datos reales la pantalla muestra "pendiente".
+// Modo demo (?demo): se guarda en este navegador (localStorage), por id de ciclo (código@asignación).
+import { DEMO } from '@/modules/monitoreo/lib/demo';
+import { sinApi } from '@/shared/lib/http';
 
-const CLAVE = 'sph-auditorias';
+const CLAVE = 'sph-auditorias-demo';
+const SIN_API = 'los controles de Auditoría sobre las tolvas';
 
 const leer = () => {
   try {
@@ -26,15 +29,17 @@ const guardar = (datos) => {
   }
 };
 
-export const getAuditorias = async () => leer();
+export const getAuditorias = async () => (DEMO ? leer() : sinApi(SIN_API));
 
 export async function registrarControl(idCiclo, observaciones, usuario) {
+  if (!DEMO) return sinApi(SIN_API);
   const datos = leer();
   datos[idCiclo] = { observaciones: String(observaciones || '').trim(), usuario, fecha: new Date().toISOString() };
   guardar(datos);
 }
 
 export async function quitarControl(idCiclo) {
+  if (!DEMO) return sinApi(SIN_API);
   const datos = leer();
   delete datos[idCiclo];
   guardar(datos);

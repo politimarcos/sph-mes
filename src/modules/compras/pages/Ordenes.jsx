@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCartPlus, faFileCsv, faFileInvoiceDollar, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
+import { faCartPlus, faFileExcel, faFileInvoiceDollar, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { Card, CardTitulo, Encabezado, EstadoConsulta } from '@/shared/components/base';
 import DataTable from '@/shared/components/DataTable';
 import { BOTON, INPUT } from '@/shared/components/clases';
 import { useSesion } from '@/shared/lib/auth';
-import { descargarCSV } from '@/shared/lib/csv';
+import { descargarExcel } from '@/shared/lib/excel';
 import { totalOrden } from '../lib/api';
 import { ESTADOS_OC, fechaAR, pesos } from '../lib/estados';
 import { useDatosCompras } from '../lib/useDatosCompras';
@@ -36,7 +36,7 @@ export default function Ordenes() {
   const cuenta = (e) => ordenes.filter((o) => o.estado === e).length;
 
   const exportar = () =>
-    descargarCSV('ordenes-de-compra.csv', filas, [
+    descargarExcel('ordenes-de-compra.xlsx', filas, [
       { titulo: 'Número', valor: (o) => o.numero },
       { titulo: 'Proveedor', valor: (o) => proveedor[o.proveedorId]?.razonSocial },
       { titulo: 'Fecha', valor: (o) => o.fecha },
@@ -95,7 +95,7 @@ export default function Ordenes() {
         acciones={
           <>
             <button type="button" className={BOTON.secundario} onClick={exportar} disabled={!filas.length}>
-              <FontAwesomeIcon icon={faFileCsv} aria-hidden="true" />
+              <FontAwesomeIcon icon={faFileExcel} aria-hidden="true" />
               Exportar
             </button>
             {puede('compras.editar') && (

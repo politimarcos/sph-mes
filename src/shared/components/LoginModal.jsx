@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faRightToBracket, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faEye, faEyeSlash, faRightToBracket, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { labelClass, subClass } from '@/shared/components/ui';
 import { iniciarSesion } from '@/shared/lib/auth';
 
@@ -25,6 +25,7 @@ function Contenido({ onCerrar }) {
   const tituloId = useId();
   const [usuario, setUsuario] = useState('');
   const [clave, setClave] = useState('');
+  const [verClave, setVerClave] = useState(false);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
 
@@ -42,15 +43,12 @@ function Contenido({ onCerrar }) {
     setError('');
     setEnviando(true);
     try {
-      const ok = await iniciarSesion(usuario, clave);
-      if (ok) {
-        onCerrar();
-        // Se queda en la vista actual: los permisos se aplican solos (useSesion es reactivo)
-      } else {
-        setError('Usuario o contraseña incorrectos.');
-      }
+      await iniciarSesion(usuario, clave);
+      onCerrar();
+      // Se queda en la vista actual: los permisos se aplican solos (useSesion es reactivo)
     } catch (err) {
-      setError('No se pudo validar el acceso (' + err.message + ').');
+      // Texto de "error" de la API tal cual (clave incorrecta, bloqueo de 5 minutos, etc.)
+      setError(err.message);
     } finally {
       setEnviando(false);
     }
@@ -116,14 +114,27 @@ function Contenido({ onCerrar }) {
 
         <label className="flex flex-col gap-1.5">
           <span className={labelClass}>Contraseña</span>
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            className={INPUT}
-            value={clave}
-            onChange={(e) => setClave(e.target.value)}
-          />
+          <span className="relative">
+            <input
+              type={verClave ? 'text' : 'password'}
+              autoComplete="current-password"
+              required
+              className={`${INPUT} pr-11`}
+              value={clave}
+              onChange={(e) => setClave(e.target.value)}
+            />
+            {/* Ojo: muestra u oculta la contraseña */}
+            <button
+              type="button"
+              onClick={() => setVerClave((v) => !v)}
+              aria-label={verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              aria-pressed={verClave}
+              title={verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-300 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            >
+              <FontAwesomeIcon icon={verClave ? faEyeSlash : faEye} aria-hidden="true" />
+            </button>
+          </span>
         </label>
 
         {error && (

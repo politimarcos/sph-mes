@@ -9,7 +9,7 @@ import { getOrdenes } from '@/modules/compras/lib/api';
 import { CONFIG } from '@/modules/monitoreo/config';
 import { getHistorial } from '@/modules/monitoreo/lib/api';
 import { enEspera, enLinea, nombreEtapa, subSala } from '@/modules/monitoreo/lib/rooms';
-import { getOrdenesBejerman, porLinea } from '@/modules/programacion/lib/api';
+import { getOrdenesProduccion, porLinea } from '@/modules/programacion/lib/api';
 import { estadoRevision } from '@/modules/programacion/lib/revision';
 import { useConsulta } from '@/shared/hooks/useConsulta';
 import { clamp, hoyISO, mmss } from '@/shared/lib/format';
@@ -291,7 +291,7 @@ export function useResumenModulos(puede, ejecutandoPlcs) {
     admin: puede('admin.ver'),
   };
 
-  const ordenes = useFuente(ver.programacion, getOrdenesBejerman);
+  const ordenes = useFuente(ver.programacion, getOrdenesProduccion);
   const lotes = useFuente(ver.calidad || ver.elaboracion || ver.produccion || ver.auditoria, historialReciente);
   const tolvas = useFuente(ver.produccion || ver.auditoria || ver.admin, getTolvas);
   const auditorias = useFuente(ver.auditoria, getAuditorias);

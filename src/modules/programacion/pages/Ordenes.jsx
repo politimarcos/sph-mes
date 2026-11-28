@@ -18,7 +18,7 @@ import { useConsulta } from '@/shared/hooks/useConsulta';
 import { useSesion } from '@/shared/lib/auth';
 import { confirmar, toast } from '@/shared/lib/alertas';
 import { num } from '@/shared/lib/format';
-import { asignarTolva, getOrdenesBejerman, moverOrden, porLinea, reasignarLinea } from '../lib/api';
+import { asignarTolva, getOrdenesProduccion, moverOrden, porLinea, reasignarLinea } from '../lib/api';
 import { TAMANOS_TOLVA } from '@/modules/administracion/lib/api';
 import { cantidad, fecha } from '../lib/formato';
 import { ESTADOS_REVISION, estadoRevision } from '../lib/revision';
@@ -31,7 +31,7 @@ const BOTON_ICONO =
 export default function Ordenes() {
   const { usuario, puede } = useSesion();
   const puedeCambiar = puede('programacion.priorizar');
-  const { datos, cargando, error, recargar } = useConsulta(getOrdenesBejerman, [], { inicial: [] });
+  const { datos, cargando, error, recargar } = useConsulta(getOrdenesProduccion, [], { inicial: [] });
 
   // Los cambios de prioridad/línea se guardan aparte: "rev" vuelve a armar las colas
   const [rev, setRev] = useState(0);
@@ -118,7 +118,7 @@ export default function Ordenes() {
           {o.reasignacion && (
             <span className="ml-2" title={`Reasignada por ${o.reasignacion.usuario}`}>
               <Chip tipo="inc" icono={faRightLeft}>
-                Línea original {o.linea_bejerman}
+                Línea original {o.linea_original}
               </Chip>
             </span>
           )}
@@ -250,7 +250,7 @@ export default function Ordenes() {
     <div className="flex flex-col gap-6">
       <Encabezado
         titulo="Órdenes de producción"
-        descripcion="Leídas de Bejerman · prioridad por línea de elaboración"
+        descripcion="Prioridad por línea de elaboración"
         icono={faClipboardList}
         acciones={
           <button type="button" className={BOTON.secundario} onClick={recargar} disabled={cargando}>
@@ -306,7 +306,7 @@ export default function Ordenes() {
               minWidth={1160}
               buscador={false}
               porPagina={25}
-              exportar={`ordenes-linea-${g.linea}.csv`}
+              exportar={`ordenes-linea-${g.linea}.xlsx`}
             />
           )}
         </Card>

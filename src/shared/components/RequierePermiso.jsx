@@ -7,6 +7,7 @@ import { Card } from './base';
 import { BOTON } from './clases';
 import { subClass } from './ui';
 import LoginModal from './LoginModal';
+import Cargando from './Cargando';
 
 /**
  * Protege un grupo de rutas (o un bloque, si se le pasan children). Sin sesión ofrece
@@ -16,8 +17,11 @@ import LoginModal from './LoginModal';
  * OJO: es una protección de interfaz. La API debe validar los permisos por su cuenta.
  */
 export default function RequierePermiso({ permiso, children }) {
-  const { usuario, rol, puede } = useSesion();
+  const { usuario, rol, verificando, puede } = useSesion();
   const [login, setLogin] = useState(false);
+
+  // Al abrir o recargar la página: esperar la respuesta de sesion.php antes de decidir
+  if (verificando) return <Cargando texto="Verificando sesión…" />;
 
   if (puede(permiso)) return children ?? <Outlet />;
 
