@@ -16,7 +16,7 @@ import { useAprobacionCalidad } from '../lib/useAprobacionCalidad';
 import { SIN_REVISAR, useLotesCalidad } from '../lib/useLotesCalidad';
 import { useAhora } from '../lib/useAhora';
 import { columnaCuarentena } from '../components/columnaCuarentena';
-import Tooltip from '@/shared/components/Tooltip';
+import Tooltip from '@/shared/components/Tooltip'; 
 
 export default function PanelCalidad() {
   const { filas, setFilas, cargando, error } = useLotesCalidad(6);
