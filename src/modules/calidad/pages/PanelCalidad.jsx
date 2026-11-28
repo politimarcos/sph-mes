@@ -43,11 +43,11 @@ export default function PanelCalidad() {
         <Kpi titulo="Aprobados" valor={aprobados} icono={faCircleCheck} tono="cielo" to="/calidad/decisiones" ayuda="Ver el registro de decisiones (aprobados)" />
         <Kpi titulo="Rechazados" valor={rechazados} icono={faCircleXmark} tono="rojo" to="/calidad/decisiones" ayuda="Ver el registro de decisiones (rechazados)" />
         <Kpi
-          titulo="Tasa de aprobación"
+          titulo="Tasa de aprobación (APROBADOS/RECHAZADOS)"
           valor={revisados ? (aprobados / revisados) * 100 : 0}
           decimales={1}
           sufijo="%"
-          detalle={`${revisados} de ${filas.length} lotes revisados`}
+          detalle={`Al momento ${revisados} de ${filas.length} lotes por revisar.`}
           icono={faPercent}
           tono="teal"
         />
